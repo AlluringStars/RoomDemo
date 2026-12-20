@@ -1,5 +1,5 @@
 package com.example.roomdemo
-
+//асинхронное выполнение
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.CoroutineScope
