@@ -32,6 +32,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.material3.Button
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -155,6 +157,28 @@ fun MainScreen(
                 }
             ) {
                 Text("Clear")
+            }
+        }
+        //прокручиваемый вертикальный список
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            val list = if (searching) searchResults else allProducts
+            item { //заголовок
+                TitleRow(
+                    head1 = "ID",
+                    head2 = "Product",
+                    head3 = "Quantity"
+                )
+            }
+            items(list) { product -> //строки с товарами
+                ProductRow(
+                    id = product.id,
+                    name = product.productName,
+                    quantity = product.quantity
+                )
             }
         }
     }
