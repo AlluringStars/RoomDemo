@@ -30,6 +30,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,13 +78,86 @@ fun ScreenSetup(
 
 @Composable
 //поля ввода, кнопки, таблица товаров
+
 fun MainScreen(
     modifier: Modifier = Modifier,
     allProducts: List<Product>,
     searchResults: List<Product>,
     viewModel: MainViewModel
 ) {
-
+    var productName by remember { mutableStateOf("") }
+    var productQuantity by remember { mutableStateOf("") } //кол-во товара
+    var searching by remember { mutableStateOf(false) }
+    val onProductTextChange = { text: String ->
+        productName = text
+    }
+    val onQuantityTextChange = { text: String ->
+        productQuantity = text
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        CustomTextField(
+            title = "Product Name",
+            textState = productName,
+            onTextChange = onProductTextChange,
+            keyboardType = KeyboardType.Text
+        )
+        CustomTextField(
+            title = "Quantity",
+            textState = productQuantity,
+            onTextChange = onQuantityTextChange,
+            keyboardType = KeyboardType.Number
+        )
+        Row(
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            Button(
+                onClick = {
+                    val quantity = productQuantity.toIntOrNull()
+                    if (productName.isNotBlank() && quantity != null && quantity >= 0) {
+                        viewModel.insertProduct(
+                            Product(productName, quantity)
+                        )
+                        searching = false
+                    }
+                }
+            ) {
+                Text("Add")
+            }
+            Button(
+                onClick = {
+                    searching = true
+                    viewModel.findProduct(productName)
+                }
+            ) {
+                Text("Search")
+            }
+            Button(
+                onClick = {
+                    if (productName.isNotBlank()) {
+                        searching = false
+                        viewModel.deleteProduct(productName)
+                    }
+                }
+            ) {
+                Text("Delete")
+            }
+            Button(
+                onClick = {
+                    searching = false
+                    productName = ""
+                    productQuantity = ""
+                }
+            ) {
+                Text("Clear")
+            }
+        }
+    }
 }
 
 @Composable //цветная строка заголовков таблицы
